@@ -1,0 +1,39 @@
+function getLiveTrackingSectionHTML() {
+    return `
+    <div id="section-tracking" class="section-view">
+        <h2>Live Token & Queue Tracking</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Real-time queue monitoring to prevent physical congestion at the clinic.</p>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+            <div class="card" style="text-align: center; background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);">
+                <h3 style="color: var(--success);">Currently Serving Token</h3>
+                <div style="font-size: 3.5rem; font-weight: bold; color: #15803d; margin: 1rem 0;" id="current-token">Token #04</div>
+                <p style="color: var(--text-muted);">Dr. Rajesh Kumar - Cardiology</p>
+            </div>
+            <div class="card" style="text-align: center; background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);">
+                <h3>Your Assigned Token</h3>
+                <div style="font-size: 3.5rem; font-weight: bold; color: var(--primary-dark); margin: 1rem 0;">Token #08</div>
+                <p style="color: var(--text-muted);">Est. Wait Time: ~25 mins</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Queue Status Breakdown</h3>
+            <div style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                <div style="display: flex; justify-content: space-between; padding: 0.6rem; background: #f8fafc; border-radius: 6px;">
+                    <span>Token #05 - Patient A</span>
+                    <span style="color: var(--warning); font-weight: 500;">In Consultation</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 0.6rem; background: #f8fafc; border-radius: 6px;">
+                    <span>Token #06 - Patient B</span>
+                    <span style="color: var(--text-muted);">Waiting (Next)</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 0.6rem; background: #f8fafc; border-radius: 6px;">
+                    <span>Token #07 - Patient C</span>
+                    <span style="color: var(--text-muted);">Waiting</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    `;
+}

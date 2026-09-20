@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SwasthyaSync - Portal Login</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f8fafc;
+            background: linear-gradient(rgba(15, 23, 42, 0.65), rgba(15, 23, 42, 0.65)), 
+                url('loginpage background.avif') no-repeat center center fixed;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        .auth-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 420px;
+            padding: 2.5rem;
+        }
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 1.5rem;
+            background: #f1f5f9;
+            border-radius: 8px;
+            padding: 4px;
+        }
+        .auth-tab-btn {
+            flex: 1;
+            padding: 0.6rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-weight: 500;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            outline: none;
+        }
+        .form-group input:focus {
+            border-color: #0284c7;
+        }
+    </style>
+</head>
+<body >
+    <div class="auth-card">
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+            <i class="fa-solid fa-hospital-user fa-3x" style="color: #0284c7; margin-bottom: 0.5rem;"></i>
+            <h2 style="color: #0369a1; font-size: 1.8rem;">SwasthyaSync Portal</h2>
+            <p style="color: #64748b; font-size: 0.9rem;">Select your role to access the clinic system</p>
+        </div>
+
+        <!-- Role Tabs -->
+        <div class="auth-tabs">
+            <button type="button" id="tab-patient-btn" class="auth-tab-btn" onclick="switchAuthTab('patient')" style="background: white; color: #0284c7;">Patient Login</button>
+            <button type="button" id="tab-doctor-btn" class="auth-tab-btn" onclick="switchAuthTab('doctor')" style="background: transparent; color: #64748b;">Doctor Login</button>
+        </div>
+
+        <!-- Patient Login Form -->
+        <form id="form-patient-login" onsubmit="handlePatientLogin(event)">
+            <div class="form-group">
+                <label><i class="fa-solid fa-user"></i> Full Name</label>
+                <input type="text" id="login-name" placeholder="Enter your full name" required>
+            </div>
+            <div class="form-group">
+                <label><i class="fa-solid fa-phone"></i> Contact Number</label>
+                <input type="tel" id="login-contact" placeholder="Enter 10-digit mobile number" pattern="[0-9]{10}" required>
+            </div>
+            <div class="form-group">
+                <label><i class="fa-solid fa-envelope"></i> Email Address</label>
+                <input type="email" id="login-email" placeholder="Enter your email address" required>
+            </div>
+            <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1rem; padding: 0.8rem; background: #0284c7; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">Login as Patient</button>
+        </form>
+
+        <!-- Doctor Login Form -->
+        <form id="form-doctor-login" style="display: none;" onsubmit="handleDoctorLogin(event)">
+            <div class="form-group">
+                <label><i class="fa-solid fa-id-badge"></i> Doctor ID / Email</label>
+                <input type="text" id="doc-login-id" placeholder="Enter Doctor ID (e.g. DOC001)" required>
+            </div>
+            <div class="form-group">
+                <label><i class="fa-solid fa-lock"></i> Access Passcode</label>
+                <input type="password" id="doc-login-pass" placeholder="Enter secure passcode" required>
+            </div>
+            <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1.5rem; padding: 0.8rem; background: #0369a1; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">Login as Doctor</button>
+        </form>
+    </div>
+
+    <script>
+        function switchAuthTab(role) {
+            const patBtn = document.getElementById('tab-patient-btn');
+            const docBtn = document.getElementById('tab-doctor-btn');
+            const patForm = document.getElementById('form-patient-login');
+            const docForm = document.getElementById('form-doctor-login');
+
+            if (role === 'patient') {
+                patBtn.style.background = 'white'; patBtn.style.color = '#0284c7';
+                docBtn.style.background = 'transparent'; docBtn.style.color = '#64748b';
+                patForm.style.display = 'block'; docForm.style.display = 'none';
+            } else {
+                docBtn.style.background = 'white'; docBtn.style.color = '#0284c7';
+                patBtn.style.background = 'transparent'; patBtn.style.color = '#64748b';
+                docForm.style.display = 'block'; patForm.style.display = 'none';
+            }
+        }
+
+        function handlePatientLogin(e) {
+            e.preventDefault();
+            const name = document.getElementById('login-name').value;
+            const contact = document.getElementById('login-contact').value;
+            const email = document.getElementById('login-email').value;
+
+            const session = { role: 'patient', name, contact, email, loggedIn: true };
+            localStorage.setItem('swasthya_session', JSON.stringify(session));
+
+            window.location.href = 'index.html';
+        }
+
+        function handleDoctorLogin(e) {
+            e.preventDefault();
+            const docId = document.getElementById('doc-login-id').value;
+
+            const session = { role: 'doctor', name: `Dr. ${docId}`, contact: 'Clinic Desk', email: `${docId}@swasthyasync.com`, loggedIn: true };
+            localStorage.setItem('swasthya_session', JSON.stringify(session));
+
+            window.location.href = 'doctor-dashboard.html';
+        }
+    </script>
+</body>
+</html>
