@@ -19,6 +19,10 @@
             <a href="#doctors" class="nav-item" data-target="doctors" data-i18n="nav_doctors">Doctors</a>
             <a href="#reminders" class="nav-item" data-target="reminders" data-i18n="nav_reminders">Reminders</a>
             <a href="#tracking" class="nav-item" data-target="tracking" data-i18n="nav_tracking">Live Tracking</a>
+            <a href="#history" class="nav-item" data-target="history">
+    Appointment History
+</a>
+
         </nav>
         <div class="nav-actions">
            
@@ -38,14 +42,21 @@
     <footer>
         <p>&copy; 2026 SwasthyaSync Smart Clinic. All rights reserved.</p>
     </footer>
-    <script src="home.html"></script>
-    <script src="about.html"></script>
-    <script src="doctors.html"></script>
-    <script src="reminders.html"></script>
-    <script src="tracking.html"></script>
-    <script src="appointment.html"></script>
-    <script src="profile.html"></script>
-
+    
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-client.js"></script>
+     
+<!-- Application Modules -->
+    <script src="home.js"></script>
+    <script src="about.js"></script>
+    <script src="doctors.js"></script>
+    <script src="reminders.js"></script>
+    <script src="tracking.js"></script>
+    <script src="appointment.js"></script>
+    <!-- Main Controller -->
     <script src="script.js"></script>
+    
+    
 </body>
 </html>

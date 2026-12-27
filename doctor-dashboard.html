@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SwasthyaSync - Doctor Live Queue Dashboard</title>
+    <title>SwasthyaSync - Doctor Dashboard</title>
+
     <link rel="stylesheet" href="style.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
     <style>
         :root {
             --primary: #0284c7;
@@ -23,52 +25,53 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Segoe UI', sans-serif;
         }
 
         body {
-            background-color: var(--bg-color);
+            background: var(--bg-color);
             color: var(--text-main);
-            display: flex;
-            flex-direction: column;
             min-height: 100vh;
         }
 
-        /* Top Navbar */
         .navbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: var(--card-bg);
+            background: white;
             padding: 1rem 2rem;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            box-shadow: 0 1px 3px rgba(0,0,0,.1);
+            gap: 15px;
+            flex-wrap: wrap;
         }
 
         .logo {
-            font-size: 1.5rem;
+            font-size: 1.4rem;
             font-weight: bold;
             color: var(--primary);
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
         }
 
         .btn-danger {
             background: #ef4444;
             color: white;
             border: none;
-            padding: 0.5rem 1rem;
+            padding: 10px 16px;
             border-radius: 6px;
             cursor: pointer;
-            font-weight: 600;
         }
 
         main {
-            flex: 1;
+            max-width: 1250px;
             padding: 2rem;
-            max-width: 1200px;
-            margin: 0 auto;
-            width: 100%;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,.05);
         }
 
         .grid-dashboard {
@@ -78,31 +81,24 @@
             margin-top: 1.5rem;
         }
 
-        @media (max-width: 768px) {
-            .grid-dashboard {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .card {
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 1.5rem;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+            gap: 15px;
+            margin: 25px 0;
         }
 
         .token-display-box {
             text-align: center;
-            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            background: #dcfce7;
             border: 2px dashed var(--success);
             border-radius: 12px;
             padding: 2rem;
-            margin-bottom: 1.5rem;
+            margin: 1rem 0;
         }
 
         .next-patient-box {
-            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+            background: #e0f2fe;
             border: 1px solid #7dd3fc;
             border-radius: 12px;
             padding: 1.5rem;
@@ -113,13 +109,11 @@
             background: var(--primary);
             color: white;
             border: none;
-            padding: 0.7rem 1.2rem;
-            border-radius: 6px;
+            padding: 12px;
+            border-radius: 7px;
             cursor: pointer;
-            font-weight: 600;
             width: 100%;
-            font-size: 1rem;
-            transition: background 0.2s;
+            font-weight: 600;
         }
 
         .btn-primary:hover {
@@ -132,193 +126,605 @@
             margin-top: 1rem;
         }
 
-        .queue-table th, .queue-table td {
-            padding: 0.75rem;
+        .queue-table th,
+        .queue-table td {
+            padding: 12px 10px;
             text-align: left;
             border-bottom: 1px solid var(--border-color);
-            font-size: 0.95rem;
-        }
-
-        .queue-table th {
-            color: var(--text-muted);
-            font-weight: 600;
+            white-space: nowrap;
         }
 
         .badge {
-            padding: 0.25rem 0.6rem;
-            border-radius: 4px;
-            font-size: 0.8rem;
+            padding: 5px 9px;
+            border-radius: 5px;
+            font-size: .8rem;
             font-weight: 600;
         }
-        .badge-waiting { background: #fef3c7; color: #d97706; }
-        .badge-serving { background: #dcfce7; color: #15803d; }
-        .badge-done { background: #f1f5f9; color: #64748b; }
+
+        .badge-waiting {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .badge-serving {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .badge-done {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+
+        .view-btn {
+            background: #e0f2fe;
+            color: #0369a1;
+            border: none;
+            padding: 7px 11px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .details-panel {
+            display: none;
+            margin-top: 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 20px;
+            background: #f8fafc;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+            gap: 18px;
+            margin-top: 15px;
+        }
+
+        .detail-item p:first-child {
+            color: var(--text-muted);
+            font-size: .85rem;
+            margin-bottom: 5px;
+        }
+
+        .detail-item p:last-child {
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        @media(max-width:768px) {
+            .grid-dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            main {
+                padding: 1rem;
+            }
+        }
     </style>
 </head>
+
 <body>
 
-    <!-- Top Navbar -->
-    <header class="navbar">
-        <div class="logo">
-            <i class="fa-solid fa-user-doctor"></i> SwasthyaSync <span style="font-size: 0.9rem; font-weight: normal; color: var(--text-muted);">| Doctor Console</span>
+<header class="navbar">
+    <div class="logo">
+        <i class="fa-solid fa-user-doctor"></i>
+        SwasthyaSync
+        <span style="font-size:.85rem;color:var(--text-muted);font-weight:normal">
+            | Doctor Console
+        </span>
+    </div>
+
+    <div>
+        <span id="doctor-name-display">Doctor</span>
+        <button class="btn-danger" onclick="handleLogout()">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+    </div>
+</header>
+
+<main>
+
+    <h2 style="color:var(--primary-dark)">
+        Live Queue & Patient Management
+    </h2>
+
+    <p style="color:var(--text-muted);margin-top:8px">
+        Monitor appointments and manage your patient queue.
+    </p>
+
+    <div class="stats-grid">
+        <div class="card">
+            <h3>Total Appointments</h3>
+            <h2 id="stat-total">0</h2>
         </div>
-        <div>
-            <span id="doctor-name-display" style="font-weight: 600; margin-right: 1rem;">Dr. Doctor</span>
-            <button class="btn-danger" onclick="handleLogout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+
+        <div class="card">
+            <h3>Waiting Patients</h3>
+            <h2 id="stat-waiting" style="color:#d97706">0</h2>
         </div>
-    </header>
 
-    <!-- Main Container -->
-    <main>
-        <h2 style="color: var(--primary-dark);">Live Queue & Patient Management</h2>
-        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Monitor your incoming appointments and call tokens in real time.</p>
+        <div class="card">
+            <h3>Currently Serving</h3>
+            <h2 id="stat-serving" style="color:#15803d">0</h2>
+        </div>
 
-        <div class="grid-dashboard">
-            <!-- Left Panel: Live Token Control Center -->
-            <div>
-                <div class="card">
-                    <h3 style="margin-bottom: 1rem;"><i class="fa-solid fa-bullhorn"></i> Current Status Console</h3>
-                    
-                    <!-- Serving Token Box -->
-                    <div class="token-display-box">
-                        <span style="font-size: 0.9rem; font-weight: 600; color: var(--success); text-transform: uppercase; letter-spacing: 1px;">Currently Serving</span>
-                        <div id="current-token-num" style="font-size: 3.5rem; font-weight: bold; color: #15803d; margin: 0.5rem 0;">Token #04</div>
-                        <div id="current-patient-name" style="font-weight: 600; color: var(--text-main);">Patient: Ramesh Varma</div>
-                    </div>
+        <div class="card">
+            <h3>Completed</h3>
+            <h2 id="stat-completed" style="color:#0284c7">0</h2>
+        </div>
+    </div>
 
-                    <!-- Next Patient Preview Box -->
-                    <div class="next-patient-box">
-                        <span style="font-size: 0.85rem; font-weight: 600; color: var(--primary-dark); text-transform: uppercase; letter-spacing: 1px;"><i class="fa-solid fa-forward"></i> Next Appointment in Line</span>
-                        <div id="next-token-num" style="font-size: 1.8rem; font-weight: bold; color: var(--primary-dark); margin: 0.3rem 0;">Token #05</div>
-                        <div id="next-patient-name" style="font-weight: 600;">Patient: Anitha Rao</div>
-                        <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.2rem;">Scheduled: 11:45 AM</div>
-                    </div>
+    <div class="grid-dashboard">
 
-                    <button class="btn-primary" onclick="callNextPatient()">
-                        <i class="fa-solid fa-microphone-lines"></i> Call Next Patient / Token
-                    </button>
-                </div>
+        <div class="card">
+            <h3>
+                <i class="fa-solid fa-bullhorn"></i>
+                Current Status Console
+            </h3>
+
+            <div class="token-display-box">
+                <p style="color:#15803d;font-weight:600">
+                    CURRENTLY SERVING
+                </p>
+
+                <h1 id="current-token-num"
+                    style="font-size:3rem;color:#15803d;margin:10px">
+                    --
+                </h1>
+
+                <p id="current-patient-name">No patient</p>
+
+                <button id="complete-current-btn"
+                    onclick="completeCurrentPatient()"
+                    style="margin-top:15px;padding:10px 18px;background:#15803d;color:white;border:none;border-radius:7px;cursor:pointer">
+                    Complete Appointment
+                </button>
             </div>
 
-            <!-- Right Panel: Full Appointment Queue List -->
-            <div>
-                <div class="card" style="height: 100%;">
-                    <h3 style="margin-bottom: 0.5rem;"><i class="fa-solid fa-list-check"></i> Today's Appointment Queue</h3>
-                    <p style="font-size: 0.85rem; color: var(--text-muted);">Real-time synchronized list of patients registered for consultation.</p>
-                    
-                    <div style="overflow-x: auto;">
-                        <table class="queue-table">
-                            <thead>
-                                <tr>
-                                    <th>Token</th>
-                                    <th>Patient Name</th>
-                                    <th>Time Slot</th>
-                                    <th>Status</th>
-                                </tr>
-                            jsko</thead>
-                            <tbody id="doctor-queue-list">
-                                <!-- Dynamic queue rows injected via JS -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+            <div class="next-patient-box">
+                <p style="color:#0369a1;font-weight:600">
+                    NEXT APPOINTMENT
+                </p>
+
+                <h2 id="next-token-num">--</h2>
+                <p id="next-patient-name">No patient</p>
             </div>
+
+            <button class="btn-primary" onclick="callNextPatient()">
+                <i class="fa-solid fa-microphone-lines"></i>
+                Call Next Patient
+            </button>
         </div>
-    </main>
 
-    <script>
-        // Mock Queue Data State (Can be synchronized with localStorage)
-        let queueData = [
-            { token: 'Token #01', name: 'Suresh Kumar', time: '10:00 AM', status: 'Completed', badgeClass: 'badge-done' },
-            { token: 'Token #02', name: 'Lakshmi Devi', time: '10:20 AM', status: 'Completed', badgeClass: 'badge-done' },
-            { token: 'Token #03', name: 'Kiran Kumar', time: '10:40 AM', status: 'Completed', badgeClass: 'badge-done' },
-            { token: 'Token #04', name: 'Ramesh Varma', time: '11:00 AM', status: 'Serving', badgeClass: 'badge-serving' },
-            { token: 'Token #05', name: 'Anitha Rao', time: '11:40 AM', status: 'Waiting', badgeClass: 'badge-waiting' },
-            { token: 'Token #06', name: 'Vijay Shekhar', time: '12:00 PM', status: 'Waiting', badgeClass: 'badge-waiting' }
-        ];
+        <div class="card">
+            <h3>
+                <i class="fa-solid fa-list-check"></i>
+                Today's Appointment Queue
+            </h3>
 
-        document.addEventListener("DOMContentLoaded", () => {
-            // Guard Check & Setup Session
-            const session = JSON.parse(localStorage.getItem('swasthya_session'));
-            if (!session || !session.loggedIn) {
-                window.location.href = 'login.html';
-                return;
-            }
+            <div style="overflow-x:auto">
+                <table class="queue-table">
+                    <thead>
+                        <tr>
+                            <th>Token</th>
+                            <th>Patient Name</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
 
-            if (session.role !== 'doctor') {
-                alert('Access restricted to Doctors only.');
-                window.location.href = 'index.html';
-                return;
-            }
+                    <tbody id="doctor-queue-list"></tbody>
+                </table>
+            </div>
 
-            document.getElementById('doctor-name-display').innerText = session.name;
-            renderQueueTable();
-            updateActiveConsoles();
+            <p id="queue-message"
+               style="color:var(--text-muted);margin-top:12px"></p>
+        </div>
+
+    </div>
+
+    <!-- PATIENT DETAILS PANEL -->
+
+    <div class="details-panel" id="patient-details-panel">
+
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <h3>
+                <i class="fa-solid fa-user"></i>
+                Patient Details
+            </h3>
+
+            <button onclick="closePatientDetails()"
+                style="border:none;background:#ef4444;color:white;padding:7px 12px;border-radius:5px;cursor:pointer">
+                Close
+            </button>
+        </div>
+
+        <div class="details-grid">
+
+            <div class="detail-item">
+                <p>Patient Name</p>
+                <p id="detail-name">--</p>
+            </div>
+
+            <div class="detail-item">
+                <p>Token Number</p>
+                <p id="detail-token">--</p>
+            </div>
+
+            <div class="detail-item">
+                <p>Appointment Date</p>
+                <p id="detail-date">--</p>
+            </div>
+
+            <div class="detail-item">
+                <p>Appointment Time</p>
+                <p id="detail-time">--</p>
+            </div>
+
+            <div class="detail-item">
+                <p>Appointment Type</p>
+                <p id="detail-type">--</p>
+            </div>
+
+            <div class="detail-item">
+                <p>Status</p>
+                <p id="detail-status">--</p>
+            </div>
+
+        </div>
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-client.js"></script>
+
+<script>
+
+let queueData = [];
+let currentDoctorId = null;
+let isRefreshing = false;
+
+
+// AUTHENTICATION
+
+document.addEventListener("DOMContentLoaded", async () => {
+
+    try {
+
+        const { data: { session }, error } =
+            await supabaseClient.auth.getSession();
+
+        if (error || !session) {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        const { data: profile, error: profileError } =
+            await supabaseClient
+                .from('profiles')
+                .select('full_name, role')
+                .eq('id', session.user.id)
+                .single();
+
+        if (profileError || !profile || profile.role !== 'doctor') {
+            alert("Doctor access required.");
+            await supabaseClient.auth.signOut();
+            window.location.href = 'login.html';
+            return;
+        }
+
+        document.getElementById('doctor-name-display').textContent =
+            profile.full_name || 'Doctor';
+
+        const { data: doctor, error: doctorError } =
+            await supabaseClient
+                .from('doctors')
+                .select('id')
+                .eq('profile_id', session.user.id)
+                .single();
+
+        if (doctorError || !doctor) {
+            alert("Doctor profile not found.");
+            return;
+        }
+
+        currentDoctorId = doctor.id;
+
+        await loadDoctorQueue();
+
+    } catch (error) {
+        console.error(error);
+        alert("Dashboard error: " + error.message);
+    }
+
+});
+
+
+// LOAD QUEUE
+
+async function loadDoctorQueue() {
+
+    if (!currentDoctorId || isRefreshing) return;
+
+    isRefreshing = true;
+
+    try {
+
+        const today = new Date().toLocaleDateString('en-CA');
+
+        const { data, error } = await supabaseClient
+            .from('appointments')
+            .select(`
+                id,
+                token_number,
+                appointment_date,
+                appointment_time,
+                appointment_type,
+                status,
+                profiles(full_name)
+            `)
+            .eq('doctor_id', currentDoctorId)
+            .eq('appointment_date', today)
+            .order('token_number', { ascending: true });
+
+        if (error) {
+            console.error("Queue error:", error);
+            document.getElementById('queue-message').textContent =
+                "Unable to load queue: " + error.message;
+            return;
+        }
+
+        queueData = (data || []).map(item => {
+
+            const status = (item.status || 'booked').toLowerCase();
+
+            return {
+                id: item.id,
+                tokenNumber: item.token_number,
+                token: `Token #${String(item.token_number).padStart(2,'0')}`,
+                name: item.profiles?.full_name || 'Patient',
+                time: item.appointment_time || '--',
+                date: item.appointment_date,
+                type: item.appointment_type || 'Scheduled',
+                rawStatus: status,
+
+                status: ['booked','waiting'].includes(status)
+                    ? 'Waiting'
+                    : status === 'serving'
+                        ? 'Serving'
+                        : status === 'completed'
+                            ? 'Completed'
+                            : status.charAt(0).toUpperCase() + status.slice(1),
+
+                badgeClass: status === 'serving'
+                    ? 'badge-serving'
+                    : status === 'completed'
+                        ? 'badge-done'
+                        : 'badge-waiting'
+            };
+
         });
 
-        function renderQueueTable() {
-            const tbody = document.getElementById('doctor-queue-list');
-            tbody.innerHTML = '';
-            queueData.forEach(item => {
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td style="font-weight: 600;">${item.token}</td>
-                    <td>${item.name}</td>
-                    <td>${item.time}</td>
-                    <td><span class="badge ${item.badgeClass}">${item.status}</span></td>
-                `;
-                tbody.appendChild(tr);
-            });
-        }
+        renderQueueTable();
+        updateActiveConsoles();
+        updateDashboardStats();
 
-        function updateActiveConsoles() {
-            const servingIndex = queueData.findIndex(q => q.status === 'Serving');
-            if (servingIndex !== -1) {
-                document.getElementById('current-token-num').innerText = queueData[servingIndex].token;
-                document.getElementById('current-patient-name').innerText = `Patient: ${queueData[servingIndex].name}`;
-            } else {
-                document.getElementById('current-token-num').innerText = 'Queue Finished';
-                document.getElementById('current-patient-name').innerText = 'No patient currently inside';
-            }
+        document.getElementById('queue-message').textContent =
+            queueData.length ? "Queue updated automatically." :
+            "No appointments scheduled for today.";
 
-            const nextIndex = queueData.findIndex(q => q.status === 'Waiting');
-            if (nextIndex !== -1) {
-                document.getElementById('next-token-num').innerText = queueData[nextIndex].token;
-                document.getElementById('next-patient-name').innerText = `Patient: ${queueData[nextIndex].name}`;
-            } else {
-                document.getElementById('next-token-num').innerText = 'None';
-                document.getElementById('next-patient-name').innerText = 'No more patients in queue';
-            }
-        }
+    } catch (error) {
+        console.error("Queue refresh error:", error);
+    } finally {
+        isRefreshing = false;
+    }
+}
 
-        function callNextPatient() {
-            const servingIndex = queueData.findIndex(q => q.status === 'Serving');
-            const nextIndex = queueData.findIndex(q => q.status === 'Waiting');
 
-            if (nextIndex === -1) {
-                alert('There are no more waiting patients in the queue!');
-                return;
-            }
+// STATISTICS
 
-            // Mark current serving as completed
-            if (servingIndex !== -1) {
-                queueData[servingIndex].status = 'Completed';
-                queueData[servingIndex].badgeClass = 'badge-done';
-            }
+function updateDashboardStats() {
 
-            // Promote next patient to serving
-            queueData[nextIndex].status = 'Serving';
-            queueData[nextIndex].badgeClass = 'badge-serving';
+    document.getElementById('stat-total').textContent =
+        queueData.filter(p => p.rawStatus !== 'cancelled').length;
 
-            renderQueueTable();
-            updateActiveConsoles();
-            alert(`Calling ${queueData[nextIndex].token} (${queueData[nextIndex].name}) into the consultation room.`);
-        }
+    document.getElementById('stat-waiting').textContent =
+        queueData.filter(p => p.status === 'Waiting').length;
 
-        function handleLogout() {
-            localStorage.removeItem('swasthya_session');
-            window.location.href = 'login.html';
-        }
-    </script>
+    document.getElementById('stat-serving').textContent =
+        queueData.filter(p => p.status === 'Serving').length;
+
+    document.getElementById('stat-completed').textContent =
+        queueData.filter(p => p.status === 'Completed').length;
+}
+
+
+// CURRENT AND NEXT PATIENT
+
+function updateActiveConsoles() {
+
+    const servingPatient =
+        queueData.find(p => p.status === 'Serving');
+
+    const nextPatient =
+        queueData.find(p => p.status === 'Waiting');
+
+    document.getElementById('current-token-num').textContent =
+        servingPatient ? servingPatient.token : '--';
+
+    document.getElementById('current-patient-name').textContent =
+        servingPatient ? servingPatient.name : 'No patient';
+
+    document.getElementById('next-token-num').textContent =
+        nextPatient ? nextPatient.token : '--';
+
+    document.getElementById('next-patient-name').textContent =
+        nextPatient ? nextPatient.name : 'No patient';
+}
+
+
+// RENDER TABLE
+
+function renderQueueTable() {
+
+    const tbody = document.getElementById('doctor-queue-list');
+
+    tbody.replaceChildren();
+
+    queueData.forEach(item => {
+
+        const tr = document.createElement('tr');
+
+        const token = document.createElement('td');
+        token.textContent = item.token;
+        token.style.fontWeight = '600';
+
+        const name = document.createElement('td');
+        name.textContent = item.name;
+
+        const time = document.createElement('td');
+        time.textContent = item.time;
+
+        const status = document.createElement('td');
+        const badge = document.createElement('span');
+        badge.className = `badge ${item.badgeClass}`;
+        badge.textContent = item.status;
+        status.appendChild(badge);
+
+        const details = document.createElement('td');
+        const button = document.createElement('button');
+        button.className = 'view-btn';
+        button.textContent = 'View Details';
+        button.addEventListener('click', () => {
+            showPatientDetails(item.id);
+        });
+
+        details.appendChild(button);
+
+        tr.append(token, name, time, status, details);
+        tbody.appendChild(tr);
+
+    });
+
+}
+
+
+// SHOW PATIENT DETAILS
+
+function showPatientDetails(appointmentId) {
+
+    const patient = queueData.find(p => p.id === appointmentId);
+
+    if (!patient) return;
+
+    document.getElementById('detail-name').textContent = patient.name;
+    document.getElementById('detail-token').textContent = patient.token;
+    document.getElementById('detail-date').textContent = patient.date;
+    document.getElementById('detail-time').textContent = patient.time;
+    document.getElementById('detail-type').textContent = patient.type;
+    document.getElementById('detail-status').textContent = patient.status;
+
+    const panel = document.getElementById('patient-details-panel');
+    panel.style.display = 'block';
+
+    panel.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+    });
+
+}
+
+
+function closePatientDetails() {
+    document.getElementById('patient-details-panel').style.display = 'none';
+}
+
+
+// CALL NEXT PATIENT
+
+async function callNextPatient() {
+
+    const nextPatient =
+        queueData.find(p => p.status === 'Waiting');
+
+    if (!nextPatient) {
+        alert("No waiting patients available.");
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from('appointments')
+        .update({ status: 'serving' })
+        .eq('id', nextPatient.id);
+
+    if (error) {
+        alert("Unable to call patient: " + error.message);
+        return;
+    }
+
+    await loadDoctorQueue();
+
+    alert(`${nextPatient.token} is now being served.`);
+}
+
+
+// COMPLETE PATIENT
+
+async function completeCurrentPatient() {
+
+    const servingPatient =
+        queueData.find(p => p.status === 'Serving');
+
+    if (!servingPatient) {
+        alert("No patient is currently being served.");
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from('appointments')
+        .update({ status: 'completed' })
+        .eq('id', servingPatient.id);
+
+    if (error) {
+        alert("Unable to complete appointment: " + error.message);
+        return;
+    }
+
+    alert(`${servingPatient.token} completed successfully!`);
+
+    await loadDoctorQueue();
+}
+
+
+// AUTO REFRESH
+
+setInterval(() => {
+    if (currentDoctorId) {
+        loadDoctorQueue();
+    }
+}, 5000);
+
+
+// LOGOUT
+
+async function handleLogout() {
+
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        alert("Unable to logout: " + error.message);
+        return;
+    }
+
+    localStorage.removeItem('swasthya_session');
+    window.location.href = 'login.html';
+}
+
+</script>
+
 </body>
 </html>
