@@ -92,14 +92,37 @@
                 <label><i class="fa-solid fa-envelope"></i> Email Address</label>
                 <input type="email" id="login-email" placeholder="Enter your email address" required>
             </div>
+                <div class="form-group">
+            <label>
+                <i class="fa-solid fa-lock"></i> Password
+            </label>
+            <input
+                type="password"
+                id="login-password"
+                placeholder="Enter your password"
+                minlength="8"
+                required
+            >
+    </div>
             <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1rem; padding: 0.8rem; background: #0284c7; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">Login as Patient</button>
+            <button
+        type="button"
+       onclick="setPatientMode(patientMode === 'login' ? 'register' : 'login')"
+        id="register-mode-btn"
+        style="width:100%; margin-top:12px; padding:10px; cursor:pointer;"
+    >
+    Create New Account
+    </button>
         </form>
+        <p id="auth-message"
+            style="margin-top:15px; text-align:center; color:#0369a1;">
+        </p>
 
         <!-- Doctor Login Form -->
         <form id="form-doctor-login" style="display: none;" onsubmit="handleDoctorLogin(event)">
             <div class="form-group">
-                <label><i class="fa-solid fa-id-badge"></i> Doctor ID / Email</label>
-                <input type="text" id="doc-login-id" placeholder="Enter Doctor ID (e.g. DOC001)" required>
+               <label><i class="fa-solid fa-envelope"></i> Doctor Email</label>
+<input type="email" id="doc-login-id" placeholder="Enter registered doctor email" required>
             </div>
             <div class="form-group">
                 <label><i class="fa-solid fa-lock"></i> Access Passcode</label>
@@ -108,6 +131,9 @@
             <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1.5rem; padding: 0.8rem; background: #0369a1; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">Login as Doctor</button>
         </form>
     </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
 
     <script>
         function switchAuthTab(role) {
@@ -127,27 +153,163 @@
             }
         }
 
-        function handlePatientLogin(e) {
-            e.preventDefault();
-            const name = document.getElementById('login-name').value;
-            const contact = document.getElementById('login-contact').value;
-            const email = document.getElementById('login-email').value;
+       let patientMode = 'login';
 
-            const session = { role: 'patient', name, contact, email, loggedIn: true };
-            localStorage.setItem('swasthya_session', JSON.stringify(session));
+function setPatientMode(mode) {
+    patientMode = mode;
 
-            window.location.href = 'index.html';
+    const submitButton = document.querySelector(
+        '#form-patient-login button[type="submit"]'
+    );
+
+    const nameField = document.getElementById('login-name');
+    const contactField = document.getElementById('login-contact');
+    const registerButton = document.getElementById('register-mode-btn');
+
+    if (mode === 'register') {
+        submitButton.textContent = 'Create Account';
+        nameField.required = true;
+        contactField.required = true;
+        registerButton.textContent = 'Already registered? Login';
+    } else {
+        submitButton.textContent = 'Login as Patient';
+        nameField.required = false;
+        contactField.required = false;
+        registerButton.textContent = 'Create New Account';
+    }
+
+    document.getElementById('auth-message').textContent = '';
+}
+
+
+
+    
+   
+
+async function handlePatientLogin(e) {
+    e.preventDefault();
+
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    const message = document.getElementById('auth-message');
+
+    message.textContent = 'Please wait...';
+
+    try {
+        let result;
+
+        if (patientMode === 'register') {
+            const name = document.getElementById('login-name').value.trim();
+            const contact = document.getElementById('login-contact').value.trim();
+
+            result = await supabaseClient.auth.signUp({
+                email,
+                password,
+                options: {
+                    data: {
+                        full_name: name,
+                        phone: contact
+                    }
+                }
+            });
+
+            if (result.error) throw result.error;
+
+            if (!result.data.session) {
+                message.textContent =
+                    'Registration successful! Check your email to confirm your account, then log in.';
+                return;
+            }
+        } else {
+            result = await supabaseClient.auth.signInWithPassword({
+                email,
+                password
+            });
+
+            if (result.error) throw result.error;
         }
 
-        function handleDoctorLogin(e) {
-            e.preventDefault();
-            const docId = document.getElementById('doc-login-id').value;
+        const user = result.data.user;
 
-            const session = { role: 'doctor', name: `Dr. ${docId}`, contact: 'Clinic Desk', email: `${docId}@swasthyasync.com`, loggedIn: true };
-            localStorage.setItem('swasthya_session', JSON.stringify(session));
+        const { data: profile, error: profileError } =
+            await supabaseClient
+                .from('profiles')
+                .select('full_name, phone, role')
+                .eq('id', user.id)
+                .single();
 
-            window.location.href = 'doctor-dashboard.html';
+        if (profileError) throw profileError;
+
+        if (profile.role !== 'patient') {
+            await supabaseClient.auth.signOut();
+            throw new Error('This account is not registered as a patient.');
         }
+
+        localStorage.setItem('swasthya_session', JSON.stringify({
+            role: profile.role,
+            name: profile.full_name,
+            contact: profile.phone,
+            email: user.email,
+            loggedIn: true
+        }));
+
+        window.location.href = 'index.html';
+
+    } catch (error) {
+        message.textContent = error.message;
+        console.error('Authentication error:', error);
+    }
+}
+
+       async function handleDoctorLogin(e) {
+    e.preventDefault();
+
+    const email = document.getElementById('doc-login-id').value.trim();
+    const password = document.getElementById('doc-login-pass').value;
+    const message = document.getElementById('auth-message');
+
+    message.textContent = 'Please wait...';
+
+    try {
+        const { data, error } =
+            await supabaseClient.auth.signInWithPassword({
+                email,
+                password
+            });
+
+        if (error) throw error;
+
+        const user = data.user;
+
+        const { data: profile, error: profileError } =
+            await supabaseClient
+                .from('profiles')
+                .select('full_name, phone, role')
+                .eq('id', user.id)
+                .single();
+
+        if (profileError) throw profileError;
+
+        if (profile.role !== 'doctor') {
+            await supabaseClient.auth.signOut();
+            throw new Error('This account is not registered as a doctor.');
+        }
+
+        localStorage.setItem('swasthya_session', JSON.stringify({
+            role: 'doctor',
+            name: profile.full_name,
+            contact: profile.phone,
+            email: user.email,
+            loggedIn: true
+        }));
+
+        window.location.href = 'doctor-dashboard.html';
+
+    } catch (error) {
+        message.textContent = error.message;
+        console.error('Doctor authentication error:', error);
+    }
+}
     </script>
 </body>
 </html>

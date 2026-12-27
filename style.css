@@ -244,3 +244,20 @@ footer {
     color: var(--text-muted);
     font-size: 0.9rem;
 }
+#section-appointment {
+    min-height: 500px !important;
+    background: #e0f2fe !important;
+}
+
+#section-appointment .card {
+    min-height: 300px !important;
+}
+#section-appointment .card {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    min-height: 300px !important;
+    background: white !important;
+    color: black !important;
+    border: 2px solid red !important;
+}

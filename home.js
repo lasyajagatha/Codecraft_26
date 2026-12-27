@@ -3,13 +3,22 @@ function getHomeSectionHTML() {
     <div id="section-home" class="section-view">
         <section class="hero">
             <h1 data-i18n="hero_title">Book Track Care</h1>
-            <p data-i18n="hero_desc">We don't just book appointments-we make the patience's waiting experinece smarter</p>
+           <p data-i18n="hero_desc">
+    We don't just manage appointments—we manage the patient's entire clinic journey.
+</p>
             <div class="hero-actions">
                 <button class="btn-primary" onclick="switchSection('appointment')">Book Appointment</button>
                 <button class="btn-secondary" onclick="scrollToFeatures()"><span data-i18n="explore_btn">Explore More</span> <i class="fa-solid fa-arrow-down"></i></button>
             </div>
         </section>
-
+    <div class="card" style="margin-bottom: 1.5rem;">
+    <h2 id="patient-welcome">
+        Welcome to SwasthyaSync!
+    </h2>
+    <p style="color: var(--text-muted);">
+        Your clinic journey starts here.
+    </p>
+</div>
         <!-- Key Features Section (Destination for Explore More) -->
         <div id="key-features" style="margin-top: 3rem;">
             <h2 style="text-align: center; margin-bottom: 1.5rem;">Key System Features</h2>
@@ -57,6 +66,47 @@ function getHomeSectionHTML() {
     `;
 }
 
+
 function scrollToFeatures() {
-    document.getElementById('key-features').scrollIntoView({ behavior: 'smooth' });
+    const features = document.getElementById('key-features');
+
+    if (features) {
+        features.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+        });
+    }
+}
+async function loadPatientWelcome() {
+    const welcome = document.getElementById('patient-welcome');
+
+    if (!welcome) return;
+
+    try {
+        const { data: { session }, error: sessionError } =
+            await supabaseClient.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        if (!session) {
+            welcome.textContent = 'Welcome to SwasthyaSync!';
+            return;
+        }
+
+        const { data: profile, error } = await supabaseClient
+            .from('profiles')
+            .select('full_name, role')
+            .eq('id', session.user.id)
+            .single();
+
+        if (error) throw error;
+
+        if (profile.role === 'patient') {
+            welcome.textContent = `Welcome, ${profile.full_name}!`;
+        }
+
+    } catch (error) {
+        console.error('Welcome message error:', error);
+        welcome.textContent = 'Welcome to SwasthyaSync!';
+    }
 }
