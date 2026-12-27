@@ -229,7 +229,7 @@ async function loadDoctorsFromAPI() {
     if (!doctorsGrid) return;
 
     try {
-        const response = await fetch('http://127.0.0.1:8000/doctors');
+        const response = await fetch('https://swasthyasync-backend-kxpo.onrender.com');
 
         if (!response.ok) {
             throw new Error(`HTTP error: ${response.status}`);
@@ -290,7 +290,7 @@ async function loadDoctorsForAppointment() {
     if (!doctorSelect) return;
 
     try {
-        const response = await fetch('http://127.0.0.1:8000/doctors');
+        const response = await fetch('https://swasthyasync-backend-kxpo.onrender.com');
 
         if (!response.ok) {
             throw new Error('Unable to fetch doctors');
