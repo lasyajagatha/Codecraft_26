@@ -32,10 +32,14 @@ function getAppointmentSectionHTML() {
                     <div class="form-group">
                         <label>Preferred Time Slot</label>
                         <select id="appointment-time" required>
+                            <option value="09:00">9:00 AM - 9:30 AM</option>
+                            <option value="09:30">9:30 AM - 10:00 AM</option>
                             <option value="10:00">10:00 AM - 10:30 AM</option>
                             <option value="10:30">10:30 AM - 11:00 AM</option>
                             <option value="11:00">11:00 AM - 11:30 AM</option>
                             <option value="11:30">11:30 AM - 12:00 PM</option>
+                            <option value="12:00">12:00 PM - 12:30 PM</option>
+                            <option value="12:30">12:30 PM - 1:00 PM</option>
                         </select>
                     </div>
 
